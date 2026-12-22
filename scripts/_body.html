@@ -1,0 +1,95 @@
+<div class="g-page" data-read lang="en">
+
+<header id="top">
+<h1 class="g-title">How much does a pensioner cost? In Hungary, about HUF <span data-draw="num" data-source="cost_now" data-field="month_huf" data-dec="0">—</span> a month</h1>
+<p class="g-lede">In <span data-draw="num" data-source="cost_now" data-field="year" data-dec="0" data-plain="1">—</span> Hungary paid HUF <b data-draw="num" data-source="cost_now" data-field="spend_bn_huf" data-dec="0">—</b> billion in pensions to <b data-draw="num" data-source="cost_now" data-field="recipients_m" data-dec="2">—</b> million recipients. That is HUF <b data-draw="num" data-source="cost_now" data-field="year_huf_m" data-dec="2">—</b> million per recipient a year, and roughly HUF <b data-draw="num" data-source="lifetime" data-field="lifetime_huf_m" data-where="sex=T" data-dec="0">—</b> million over an average retirement from 65. Yet measured against the economy, Hungary spends less on pensions than almost any other EU country: <b data-draw="num" data-source="eu_spend" data-field="pct_gdp" data-where="geo=HU">—</b>% of GDP against <b data-draw="num" data-source="eu_spend" data-field="pct_gdp" data-where="geo=EU27_2020">—</b>% in the EU.</p>
+<nav class="g-nav" aria-label="Sections"><a href="#per-year">Per year</a><a href="#lifetime">Per lifetime</a><a href="#eu">EU comparison</a><a href="#types">Where the money goes</a><a href="#who-pays">Who pays</a><a href="#adequacy">Is it enough?</a><a href="#calculator">Calculator</a><a href="#caveats">Caveats</a></nav>
+</header>
+
+<div class="g-kpis" id="headline">
+  <div class="g-card" id="kpi-month" data-embeddable><div class="g-kpi-label">Cost per recipient, a month</div><div class="g-kpi-num">HUF <span data-draw="num" data-source="cost_now" data-field="month_huf" data-dec="0">—</span></div><p class="g-kpi-note">all pensions ÷ recipients ÷ 12, 2024</p></div>
+  <div class="g-card" id="kpi-life" data-embeddable><div class="g-kpi-label">Over a retirement from 65</div><div class="g-kpi-num">HUF <span data-draw="num" data-source="lifetime" data-field="lifetime_huf_m" data-where="sex=T" data-dec="0">—</span> M</div><p class="g-kpi-note">today's yearly cost × remaining life expectancy at 65</p></div>
+  <div class="g-card" id="kpi-gdp" data-embeddable><div class="g-kpi-label">Pension spending, share of GDP</div><div class="g-kpi-num"><span data-draw="num" data-source="eu_spend" data-field="pct_gdp" data-where="geo=HU">—</span>%</div><p class="g-kpi-note">EU average <span data-draw="num" data-source="eu_spend" data-field="pct_gdp" data-where="geo=EU27_2020">—</span>%</p></div>
+  <div class="g-card" id="kpi-workers" data-embeddable><div class="g-kpi-label">Employed people per pension recipient</div><div class="g-kpi-num"><span data-draw="num" data-source="workers" data-field="per_recipient" data-where="geo=HU&amp;year=2024" data-dec="2">—</span></div><p class="g-kpi-note">aged 20–64, 2024; EU <span data-draw="num" data-source="workers" data-field="per_recipient" data-where="geo=EU27_2020&amp;year=2024" data-dec="2">—</span></p></div>
+</div>
+
+<section class="g-sec" id="per-year" data-embeddable>
+<h2>Per year: the cost has risen fast in forints, but much less after inflation</h2>
+<p>Spending per recipient in current forints, and in constant 2015 prices, which removes inflation. In 2024 the average was HUF <b data-draw="num" data-source="cost_now" data-field="month_huf" data-dec="0">—</b> a month in current prices, but HUF <b data-draw="num" data-source="per_recipient" data-field="real_month" data-where="year=2024" data-dec="0">—</b> in 2015 prices: the high inflation of 2022–2023 explains most of the rise. Hungary pays a 13th month of pension, so the yearly cost is more than 12 times a monthly pension.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Current prices</span><span><i class="g-sw" data-swatch="a"></i>Constant 2015 prices</span></div>
+<div class="g-chart g-h-md" data-draw="per-recipient-lines" data-source="per_recipient" role="img" aria-label="Line chart: monthly pension spending per recipient in Hungary, current and constant 2015 prices, 2008 to 2024"></div>
+<p class="g-note">Source: Eurostat spr_exp_pens, spr_pns_ben. Spending ÷ recipients ÷ 12. From 2012 disability benefits are no longer counted as pensions, which changes both spending and the number of recipients.</p>
+</section>
+
+<section class="g-sec" id="lifetime" data-embeddable>
+<h2>Over a lifetime: women cost more because they live longer</h2>
+<p>At 65 a Hungarian woman can expect to live another <b data-draw="num" data-source="lifetime" data-field="years" data-where="sex=F">—</b> years, a man <b data-draw="num" data-source="lifetime" data-field="years" data-where="sex=M">—</b>. At today's average yearly cost, that is about HUF <b data-draw="num" data-source="lifetime" data-field="lifetime_huf_m" data-where="sex=F" data-dec="0">—</b> million for a woman and HUF <b data-draw="num" data-source="lifetime" data-field="lifetime_huf_m" data-where="sex=M" data-dec="0">—</b> million for a man. Women's average pension is lower, so this overstates their cost somewhat; the average is the same for both here.</p>
+<div class="g-chart g-h-xs" data-draw="lifetime-bars" data-source="lifetime" role="img" aria-label="Bar chart: approximate lifetime pension cost from age 65 for women, men and everyone, Hungary"></div>
+<h3>Life expectancy at 65 keeps rising, but Hungary lags the EU by about three years</h3>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary, women</span><span><i class="g-sw" data-swatch="a"></i>Hungary, men</span><span><i class="g-sw" data-swatch="eu"></i>EU, women</span><span><i class="g-sw" data-swatch="b"></i>EU, men</span></div>
+<div class="g-chart g-h-md" data-draw="le-lines" data-source="life_exp" role="img" aria-label="Line chart: remaining life expectancy at 65 for women and men, Hungary and the EU"></div>
+<p class="g-note">Source: Eurostat demo_mlexpec. The dip around 2020–2021 is the COVID-19 pandemic.</p>
+</section>
+
+<section class="g-sec" id="eu" data-embeddable>
+<h2>Hungary spends one of the smallest shares of GDP on pensions in the EU</h2>
+<p>Pension spending as a share of GDP, all pension types. Hungary is number <b data-draw="num" data-source="eu_rank" data-field="rank_low" data-where="geo=HU" data-dec="0">—</b> from the bottom among the 27 member states.</p>
+<div class="g-chart g-h-xl" data-draw="gdp-bars" data-source="eu_spend" role="img" aria-label="Horizontal bar chart: pension spending as a share of GDP by EU country"></div>
+<h3>Per recipient, in purchasing power</h3>
+<p>Spending per recipient in purchasing power standards (PPS), which adjust for price levels, so a PPS buys the same basket everywhere. Hungary's recipients get about <b data-draw="num" data-source="eu_pps" data-field="pps_year" data-where="geo=HU" data-dec="0">—</b> PPS a year, against <b data-draw="num" data-source="eu_pps" data-field="pps_year" data-where="geo=EU27_2020" data-dec="0">—</b> on average in the EU.</p>
+<div class="g-chart g-h-xl" data-draw="pps-bars" data-source="eu_pps" role="img" aria-label="Horizontal bar chart: yearly pension spending per recipient in purchasing power standards by EU country"></div>
+<p class="g-note">Source: Eurostat spr_exp_pens, spr_pns_ben; latest year with both figures (2024 for most countries; some EU totals are estimates).</p>
+</section>
+
+<section class="g-sec" id="types" data-embeddable>
+<h2>Where the money goes: mostly old-age pensions</h2>
+<p>Old-age pensions take <b data-draw="num" data-source="type_share" data-field="share" data-where="type=OLD">—</b>% of Hungary's pension spending. Early old-age pensions, mostly the scheme that lets women retire after 40 years of work, take <b data-draw="num" data-source="type_share" data-field="share" data-where="type=AOLD">—</b>%. Disability benefits are no longer counted as pensions in Hungary: since 2012 they are paid as separate benefits.</p>
+<div class="g-chart" style="min-height:120px" data-draw="type-bars" data-source="hu_types" role="img" aria-label="Horizontal bar chart: Hungary's pension spending by type, billion HUF"></div>
+<p class="g-note">Source: Eurostat spr_exp_pens, 2024, HUF billion.</p>
+</section>
+
+<section class="g-sec" id="who-pays" data-embeddable>
+<h2>Who pays: about two workers per pension recipient, and fewer ahead</h2>
+<p>Pensions are paid mostly from the contributions of people in work today. In 2024 Hungary had <b data-draw="num" data-source="workers" data-field="per_recipient" data-where="geo=HU&amp;year=2024" data-dec="2">—</b> employed people aged 20–64 per pension recipient.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU</span></div>
+<div class="g-chart g-h-sm" data-draw="workers-lines" data-source="workers" role="img" aria-label="Line chart: employed people aged 20–64 per pension recipient, Hungary and the EU"></div>
+<p class="g-note">Hungary's jump in 2012 is a definition change, not a real improvement: disability pensions left the pension system, so about half a million recipients dropped out of the count.</p>
+<h3>The population is ageing: more people over 65 for every working-age adult</h3>
+<p>Today there are <b data-draw="num" data-source="dependency" data-field="ratio" data-where="geo=HU&amp;year=2025">—</b> people aged 65+ for every 100 aged 15–64 in Hungary. Eurostat's baseline projection puts it at <b data-draw="num" data-source="dependency" data-field="ratio" data-where="geo=HU&amp;year=2050">—</b> by 2050 and <b data-draw="num" data-source="dependency" data-field="ratio" data-where="geo=HU&amp;year=2070">—</b> by 2070.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU</span><span>dashed: projection</span></div>
+<div class="g-chart g-h-md" data-draw="dep-lines" data-source="dependency" role="img" aria-label="Line chart: old-age dependency ratio, observed and projected to 2100, Hungary and the EU"></div>
+<p class="g-note">Sources: Eurostat lfsi_emp_a, spr_pns_ben, tps00198 (observed), proj_23ndbi (EUROPOP2023 baseline projection).</p>
+</section>
+
+<section class="g-sec" id="adequacy" data-embeddable>
+<h2>Is it enough? Pensions replace less of past earnings in Hungary</h2>
+<p>The aggregate replacement ratio compares the median pension of people aged 65–74 with the median earnings of people aged 50–59. In Hungary it was <b data-draw="num" data-source="adequacy" data-field="value" data-where="metric=replacement&amp;geo=HU&amp;sex=T&amp;year=2025" data-dec="2">—</b> in 2025, against <b data-draw="num" data-source="adequacy" data-field="value" data-where="metric=replacement&amp;geo=EU27_2020&amp;sex=T&amp;year=2025" data-dec="2">—</b> in the EU: a typical pension is about half of typical late-career pay.</p>
+<div class="g-two">
+  <div><h3>Replacement ratio</h3><div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU</span></div><div class="g-chart g-h-sm" data-draw="rr-lines" data-source="adequacy" role="img" aria-label="Line chart: aggregate replacement ratio, Hungary and the EU"></div></div>
+  <div><h3>Retired people at risk of poverty (%)</h3><div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU</span></div><div class="g-chart g-h-sm" data-draw="pov-lines" data-source="adequacy" role="img" aria-label="Line chart: at-risk-of-poverty rate of retired people, Hungary and the EU"></div></div>
+</div>
+<p class="g-note">Source: Eurostat ilc_pnp3, tespn100 (income below 60% of the national median). Survey-based figures; a one-year change of a point or two can be noise.</p>
+</section>
+
+<section class="g-sec" id="calculator" data-embeddable>
+<h2>Calculator: what does one retirement cost?</h2>
+<p>Enter a monthly pension. The calculator multiplies it by the number of payments a year and by the remaining life expectancy at 65 for the sex you choose. It ignores future pension increases and inflation, so it reads as "in today's money".</p>
+<div class="g-presets" id="calc-sex"><span>Life expectancy of:</span><button type="button" class="g-btn" data-sex="T" aria-pressed="true">Everyone</button><button type="button" class="g-btn" data-sex="F" aria-pressed="false">Women</button><button type="button" class="g-btn" data-sex="M" aria-pressed="false">Men</button></div>
+<div class="g-form" id="calc-form">
+  <label>Monthly pension (HUF)<input type="number" id="c-pension" min="0" step="1000" placeholder="Hungary's average" inputmode="numeric"></label>
+  <label>Payments a year<input type="number" id="c-payments" min="12" max="14" step="1" value="13" inputmode="numeric"></label>
+</div>
+<div data-draw="calc" data-source="cost_now lifetime"></div>
+<p class="g-note">With no pension entered, the calculator spreads Hungary's 2024 average yearly spending per recipient over the payments. 13 payments: Hungary has paid a full 13th month of pension since 2022. Life expectancy: Eurostat, latest year.</p>
+</section>
+
+<section class="g-sec" id="caveats">
+<h2>Caveats: what "cost per pensioner" leaves out</h2>
+<ul>
+<li><b>Recipients, not people over 65.</b> Survivors' and early pensions are included, and some people receive more than one pension, so the average per recipient is not the average old-age pension.</li>
+<li><b>Gross public spending only.</b> Private savings, health care and long-term care for older people are not included, and part of a pension comes back as taxes on spending.</li>
+<li><b>The lifetime figure is a rough product.</b> It uses today's average cost and today's life expectancy, with no indexation, discounting or changes in retirement age.</li>
+<li><b>Projections are scenarios.</b> The population outlook depends on assumptions about births, migration and longevity.</li>
+</ul>
+</section>
+</div>

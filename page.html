@@ -1,0 +1,336 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.g-page{max-width:1080px;margin:0 auto;font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.g-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 var(--cds-gap-md)}
+.g-lede{font-size:var(--cds-font-size-heading);line-height:1.5;max-width:70ch;margin:0 0 var(--cds-gap-lg)}
+.g-nav{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs) var(--cds-gap-md);margin:0 0 var(--cds-gap-lg);font-size:var(--cds-font-size-caption)}
+.g-nav a{color:var(--color-fg-muted)}
+.g-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--cds-gap-md);margin:0 0 var(--cds-gap-xl)}
+.g-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.g-kpi-label{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.g-kpi-num{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.15;margin:var(--cds-gap-xs) 0;font-variant-numeric:tabular-nums}
+.g-kpi-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.g-part{font-size:var(--cds-font-size-caption);text-transform:none;color:var(--color-fg-muted);margin:var(--cds-gap-xl) 0 var(--cds-gap-xs)}
+.g-sec{margin:0 0 var(--cds-gap-xl)}
+.g-sec h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.g-sec h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 var(--cds-gap-xs)}
+.g-sec p,.g-sec li{line-height:1.6;max-width:72ch}
+.g-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-lg)}
+.g-qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-md);margin:var(--cds-gap-md) 0}
+.g-q h3{margin:0 0 var(--cds-gap-xs);font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.g-q p{margin:0;font-size:var(--cds-font-size-body);line-height:1.5;color:var(--color-fg-muted)}
+.g-chart{position:relative;width:100%}
+.g-chart svg{display:block;width:100%;overflow:visible}
+.g-h-xl{min-height:620px}.g-h-md{min-height:340px}.g-h-sm{min-height:260px}.g-h-xs{min-height:180px}.g-h-flags{min-height:110px}.g-h-sec{min-height:420px}.g-h-db{min-height:200px}
+.g-ax text,.g-lab{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.g-val{fill:var(--color-fg);font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.g-ax line,.g-ax path{stroke:var(--cds-chart-axis)}
+.g-grid line{stroke:var(--cds-chart-grid)}
+.g-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:var(--cds-font-size-caption);line-height:1.45;white-space:nowrap;z-index:2}
+.g-tip b{font-weight:var(--cds-font-weight-medium)}
+.g-legend{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-lg);margin:0 0 var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-legend span{display:inline-flex;align-items:center;gap:6px}
+.g-sw{display:inline-block;width:14px;height:4px;border-radius:2px}
+.g-dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.g-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-sm) 0 0;line-height:1.5}
+.g-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--cds-gap-sm);margin:var(--cds-gap-sm) 0 var(--cds-gap-md)}
+.g-stat{border-left:3px solid var(--cds-chart-reference);padding:2px var(--cds-pad-sm)}
+.g-stat-n{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-heading);font-variant-numeric:tabular-nums}
+.g-stat-l{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-cmp{display:grid;gap:var(--cds-gap-md)}
+.g-cmp-row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.g-cmp-name{font-size:var(--cds-font-size-body)}
+.g-bar{display:grid;grid-template-columns:5em minmax(0,1fr) 3.5em;align-items:center;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-bar-track{height:10px;background:var(--cds-chart-grid);border-radius:5px;overflow:hidden}
+.g-bar-fill{height:100%;border-radius:5px;width:0}
+.g-bar-num{text-align:right;color:var(--color-fg);font-variant-numeric:tabular-nums}
+.g-quote{border-left:3px solid var(--cds-chart-reference);padding:var(--cds-pad-sm) var(--cds-pad-md);margin:var(--cds-gap-md) 0;color:var(--color-fg)}
+.g-steps{list-style:none;padding:0;margin:var(--cds-gap-md) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:var(--cds-gap-sm)}
+.g-steps li{border-top:3px solid var(--cds-chart-reference);padding:var(--cds-pad-sm) 0 0;font-size:var(--cds-font-size-body);line-height:1.45}
+.g-steps b{display:block;font-weight:var(--cds-font-weight-medium)}
+.g-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--cds-gap-md);margin:0 0 var(--cds-gap-md)}
+.g-form label{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.g-form input{box-sizing:border-box;width:100%;min-width:0;font:inherit;font-size:16px;color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 10px;min-height:42px}
+.g-form input:focus-visible,.g-btn:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.g-presets{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 var(--cds-gap-md)}
+.g-btn{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:8px 12px;min-height:40px;cursor:pointer}
+.g-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--cds-gap-md);margin:0 0 var(--cds-gap-md)}
+.g-verdict li{margin:0 0 var(--cds-gap-sm)}
+.g-page details{margin:var(--cds-gap-xl) 0 0}
+.g-page summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.g-page a{color:inherit}
+</style>
+
+<div class="g-page" data-read lang="en">
+
+<header id="top">
+<h1 class="g-title">How much does a pensioner cost? In Hungary, about HUF <span data-draw="num" data-source="cost_now" data-field="month_huf" data-dec="0">—</span> a month</h1>
+<p class="g-lede">In <span data-draw="num" data-source="cost_now" data-field="year" data-dec="0" data-plain="1">—</span> Hungary paid HUF <b data-draw="num" data-source="cost_now" data-field="spend_bn_huf" data-dec="0">—</b> billion in pensions to <b data-draw="num" data-source="cost_now" data-field="recipients_m" data-dec="2">—</b> million recipients. That is HUF <b data-draw="num" data-source="cost_now" data-field="year_huf_m" data-dec="2">—</b> million per recipient a year, and roughly HUF <b data-draw="num" data-source="lifetime" data-field="lifetime_huf_m" data-where="sex=T" data-dec="0">—</b> million over an average retirement from 65. Yet measured against the economy, Hungary spends less on pensions than almost any other EU country: <b data-draw="num" data-source="eu_spend" data-field="pct_gdp" data-where="geo=HU">—</b>% of GDP against <b data-draw="num" data-source="eu_spend" data-field="pct_gdp" data-where="geo=EU27_2020">—</b>% in the EU.</p>
+<nav class="g-nav" aria-label="Sections"><a href="#per-year">Per year</a><a href="#lifetime">Per lifetime</a><a href="#eu">EU comparison</a><a href="#types">Where the money goes</a><a href="#who-pays">Who pays</a><a href="#adequacy">Is it enough?</a><a href="#calculator">Calculator</a><a href="#caveats">Caveats</a></nav>
+</header>
+
+<div class="g-kpis" id="headline">
+  <div class="g-card" id="kpi-month" data-embeddable><div class="g-kpi-label">Cost per recipient, a month</div><div class="g-kpi-num">HUF <span data-draw="num" data-source="cost_now" data-field="month_huf" data-dec="0">—</span></div><p class="g-kpi-note">all pensions ÷ recipients ÷ 12, 2024</p></div>
+  <div class="g-card" id="kpi-life" data-embeddable><div class="g-kpi-label">Over a retirement from 65</div><div class="g-kpi-num">HUF <span data-draw="num" data-source="lifetime" data-field="lifetime_huf_m" data-where="sex=T" data-dec="0">—</span> M</div><p class="g-kpi-note">today's yearly cost × remaining life expectancy at 65</p></div>
+  <div class="g-card" id="kpi-gdp" data-embeddable><div class="g-kpi-label">Pension spending, share of GDP</div><div class="g-kpi-num"><span data-draw="num" data-source="eu_spend" data-field="pct_gdp" data-where="geo=HU">—</span>%</div><p class="g-kpi-note">EU average <span data-draw="num" data-source="eu_spend" data-field="pct_gdp" data-where="geo=EU27_2020">—</span>%</p></div>
+  <div class="g-card" id="kpi-workers" data-embeddable><div class="g-kpi-label">Employed people per pension recipient</div><div class="g-kpi-num"><span data-draw="num" data-source="workers" data-field="per_recipient" data-where="geo=HU&amp;year=2024" data-dec="2">—</span></div><p class="g-kpi-note">aged 20–64, 2024; EU <span data-draw="num" data-source="workers" data-field="per_recipient" data-where="geo=EU27_2020&amp;year=2024" data-dec="2">—</span></p></div>
+</div>
+
+<section class="g-sec" id="per-year" data-embeddable>
+<h2>Per year: the cost has risen fast in forints, but much less after inflation</h2>
+<p>Spending per recipient in current forints, and in constant 2015 prices, which removes inflation. In 2024 the average was HUF <b data-draw="num" data-source="cost_now" data-field="month_huf" data-dec="0">—</b> a month in current prices, but HUF <b data-draw="num" data-source="per_recipient" data-field="real_month" data-where="year=2024" data-dec="0">—</b> in 2015 prices: the high inflation of 2022–2023 explains most of the rise. Hungary pays a 13th month of pension, so the yearly cost is more than 12 times a monthly pension.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Current prices</span><span><i class="g-sw" data-swatch="a"></i>Constant 2015 prices</span></div>
+<div class="g-chart g-h-md" data-draw="per-recipient-lines" data-source="per_recipient" role="img" aria-label="Line chart: monthly pension spending per recipient in Hungary, current and constant 2015 prices, 2008 to 2024"></div>
+<p class="g-note">Source: Eurostat spr_exp_pens, spr_pns_ben. Spending ÷ recipients ÷ 12. From 2012 disability benefits are no longer counted as pensions, which changes both spending and the number of recipients.</p>
+</section>
+
+<section class="g-sec" id="lifetime" data-embeddable>
+<h2>Over a lifetime: women cost more because they live longer</h2>
+<p>At 65 a Hungarian woman can expect to live another <b data-draw="num" data-source="lifetime" data-field="years" data-where="sex=F">—</b> years, a man <b data-draw="num" data-source="lifetime" data-field="years" data-where="sex=M">—</b>. At today's average yearly cost, that is about HUF <b data-draw="num" data-source="lifetime" data-field="lifetime_huf_m" data-where="sex=F" data-dec="0">—</b> million for a woman and HUF <b data-draw="num" data-source="lifetime" data-field="lifetime_huf_m" data-where="sex=M" data-dec="0">—</b> million for a man. Women's average pension is lower, so this overstates their cost somewhat; the average is the same for both here.</p>
+<div class="g-chart g-h-xs" data-draw="lifetime-bars" data-source="lifetime" role="img" aria-label="Bar chart: approximate lifetime pension cost from age 65 for women, men and everyone, Hungary"></div>
+<h3>Life expectancy at 65 keeps rising, but Hungary lags the EU by about three years</h3>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary, women</span><span><i class="g-sw" data-swatch="a"></i>Hungary, men</span><span><i class="g-sw" data-swatch="eu"></i>EU, women</span><span><i class="g-sw" data-swatch="b"></i>EU, men</span></div>
+<div class="g-chart g-h-md" data-draw="le-lines" data-source="life_exp" role="img" aria-label="Line chart: remaining life expectancy at 65 for women and men, Hungary and the EU"></div>
+<p class="g-note">Source: Eurostat demo_mlexpec. The dip around 2020–2021 is the COVID-19 pandemic.</p>
+</section>
+
+<section class="g-sec" id="eu" data-embeddable>
+<h2>Hungary spends one of the smallest shares of GDP on pensions in the EU</h2>
+<p>Pension spending as a share of GDP, all pension types. Hungary is number <b data-draw="num" data-source="eu_rank" data-field="rank_low" data-where="geo=HU" data-dec="0">—</b> from the bottom among the 27 member states.</p>
+<div class="g-chart g-h-xl" data-draw="gdp-bars" data-source="eu_spend" role="img" aria-label="Horizontal bar chart: pension spending as a share of GDP by EU country"></div>
+<h3>Per recipient, in purchasing power</h3>
+<p>Spending per recipient in purchasing power standards (PPS), which adjust for price levels, so a PPS buys the same basket everywhere. Hungary's recipients get about <b data-draw="num" data-source="eu_pps" data-field="pps_year" data-where="geo=HU" data-dec="0">—</b> PPS a year, against <b data-draw="num" data-source="eu_pps" data-field="pps_year" data-where="geo=EU27_2020" data-dec="0">—</b> on average in the EU.</p>
+<div class="g-chart g-h-xl" data-draw="pps-bars" data-source="eu_pps" role="img" aria-label="Horizontal bar chart: yearly pension spending per recipient in purchasing power standards by EU country"></div>
+<p class="g-note">Source: Eurostat spr_exp_pens, spr_pns_ben; latest year with both figures (2024 for most countries; some EU totals are estimates).</p>
+</section>
+
+<section class="g-sec" id="types" data-embeddable>
+<h2>Where the money goes: mostly old-age pensions</h2>
+<p>Old-age pensions take <b data-draw="num" data-source="type_share" data-field="share" data-where="type=OLD">—</b>% of Hungary's pension spending. Early old-age pensions, mostly the scheme that lets women retire after 40 years of work, take <b data-draw="num" data-source="type_share" data-field="share" data-where="type=AOLD">—</b>%. Disability benefits are no longer counted as pensions in Hungary: since 2012 they are paid as separate benefits.</p>
+<div class="g-chart" style="min-height:120px" data-draw="type-bars" data-source="hu_types" role="img" aria-label="Horizontal bar chart: Hungary's pension spending by type, billion HUF"></div>
+<p class="g-note">Source: Eurostat spr_exp_pens, 2024, HUF billion.</p>
+</section>
+
+<section class="g-sec" id="who-pays" data-embeddable>
+<h2>Who pays: about two workers per pension recipient, and fewer ahead</h2>
+<p>Pensions are paid mostly from the contributions of people in work today. In 2024 Hungary had <b data-draw="num" data-source="workers" data-field="per_recipient" data-where="geo=HU&amp;year=2024" data-dec="2">—</b> employed people aged 20–64 per pension recipient.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU</span></div>
+<div class="g-chart g-h-sm" data-draw="workers-lines" data-source="workers" role="img" aria-label="Line chart: employed people aged 20–64 per pension recipient, Hungary and the EU"></div>
+<p class="g-note">Hungary's jump in 2012 is a definition change, not a real improvement: disability pensions left the pension system, so about half a million recipients dropped out of the count.</p>
+<h3>The population is ageing: more people over 65 for every working-age adult</h3>
+<p>Today there are <b data-draw="num" data-source="dependency" data-field="ratio" data-where="geo=HU&amp;year=2025">—</b> people aged 65+ for every 100 aged 15–64 in Hungary. Eurostat's baseline projection puts it at <b data-draw="num" data-source="dependency" data-field="ratio" data-where="geo=HU&amp;year=2050">—</b> by 2050 and <b data-draw="num" data-source="dependency" data-field="ratio" data-where="geo=HU&amp;year=2070">—</b> by 2070.</p>
+<div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU</span><span>dashed: projection</span></div>
+<div class="g-chart g-h-md" data-draw="dep-lines" data-source="dependency" role="img" aria-label="Line chart: old-age dependency ratio, observed and projected to 2100, Hungary and the EU"></div>
+<p class="g-note">Sources: Eurostat lfsi_emp_a, spr_pns_ben, tps00198 (observed), proj_23ndbi (EUROPOP2023 baseline projection).</p>
+</section>
+
+<section class="g-sec" id="adequacy" data-embeddable>
+<h2>Is it enough? Pensions replace less of past earnings in Hungary</h2>
+<p>The aggregate replacement ratio compares the median pension of people aged 65–74 with the median earnings of people aged 50–59. In Hungary it was <b data-draw="num" data-source="adequacy" data-field="value" data-where="metric=replacement&amp;geo=HU&amp;sex=T&amp;year=2025" data-dec="2">—</b> in 2025, against <b data-draw="num" data-source="adequacy" data-field="value" data-where="metric=replacement&amp;geo=EU27_2020&amp;sex=T&amp;year=2025" data-dec="2">—</b> in the EU: a typical pension is about half of typical late-career pay.</p>
+<div class="g-two">
+  <div><h3>Replacement ratio</h3><div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU</span></div><div class="g-chart g-h-sm" data-draw="rr-lines" data-source="adequacy" role="img" aria-label="Line chart: aggregate replacement ratio, Hungary and the EU"></div></div>
+  <div><h3>Retired people at risk of poverty (%)</h3><div class="g-legend" aria-hidden="true"><span><i class="g-sw" data-swatch="hu"></i>Hungary</span><span><i class="g-sw" data-swatch="eu"></i>EU</span></div><div class="g-chart g-h-sm" data-draw="pov-lines" data-source="adequacy" role="img" aria-label="Line chart: at-risk-of-poverty rate of retired people, Hungary and the EU"></div></div>
+</div>
+<p class="g-note">Source: Eurostat ilc_pnp3, tespn100 (income below 60% of the national median). Survey-based figures; a one-year change of a point or two can be noise.</p>
+</section>
+
+<section class="g-sec" id="calculator" data-embeddable>
+<h2>Calculator: what does one retirement cost?</h2>
+<p>Enter a monthly pension. The calculator multiplies it by the number of payments a year and by the remaining life expectancy at 65 for the sex you choose. It ignores future pension increases and inflation, so it reads as "in today's money".</p>
+<div class="g-presets" id="calc-sex"><span>Life expectancy of:</span><button type="button" class="g-btn" data-sex="T" aria-pressed="true">Everyone</button><button type="button" class="g-btn" data-sex="F" aria-pressed="false">Women</button><button type="button" class="g-btn" data-sex="M" aria-pressed="false">Men</button></div>
+<div class="g-form" id="calc-form">
+  <label>Monthly pension (HUF)<input type="number" id="c-pension" min="0" step="1000" placeholder="Hungary's average" inputmode="numeric"></label>
+  <label>Payments a year<input type="number" id="c-payments" min="12" max="14" step="1" value="13" inputmode="numeric"></label>
+</div>
+<div data-draw="calc" data-source="cost_now lifetime"></div>
+<p class="g-note">With no pension entered, the calculator spreads Hungary's 2024 average yearly spending per recipient over the payments. 13 payments: Hungary has paid a full 13th month of pension since 2022. Life expectancy: Eurostat, latest year.</p>
+</section>
+
+<section class="g-sec" id="caveats">
+<h2>Caveats: what "cost per pensioner" leaves out</h2>
+<ul>
+<li><b>Recipients, not people over 65.</b> Survivors' and early pensions are included, and some people receive more than one pension, so the average per recipient is not the average old-age pension.</li>
+<li><b>Gross public spending only.</b> Private savings, health care and long-term care for older people are not included, and part of a pension comes back as taxes on spending.</li>
+<li><b>The lifetime figure is a rough product.</b> It uses today's average cost and today's life expectancy, with no indexation, discounting or changes in retirement age.</li>
+<li><b>Projections are scenarios.</b> The population outlook depends on assumptions about births, migration and longevity.</li>
+</ul>
+</section>
+</div>
+
+<script>
+window.G = (() => {
+  const fmt = (v, d = 1) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const C = () => { const k = dash.colors; return {hu: k[0], us: k[1], eu: k[2], a: k[3] || k[1], b: k[4] || k[2], oecd: 'var(--cds-chart-muted)', muted: 'var(--cds-chart-muted)', ref: 'var(--cds-chart-reference)', ink: 'var(--color-fg)'}; };
+  const where = (rows, w) => { const p = (w || '').split('&').filter(Boolean).map((s) => s.split('=').map(decodeURIComponent)); return (rows || []).find((r) => p.every(([k, v]) => String(r[k]) === v)); };
+  const status = (el, ...ss) => { const bad = ss.find((s) => s.status !== 'ok'); if (!bad) return true; el.replaceChildren(); const p = document.createElement('p'); p.className = 'g-note'; p.textContent = bad.status === 'error' ? 'This data could not be loaded.' : '—'; el.append(p); return false; };
+  const tip = (el) => { const t = document.createElement('div'); t.className = 'g-tip'; t.hidden = true; el.append(t);
+    return { show(lines, x, y) { t.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); if (i === 0) { const b = document.createElement('b'); b.textContent = l; d.append(b); } else d.textContent = l; return d; })); t.hidden = false;
+        const w = el.clientWidth, tw = t.offsetWidth; t.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px'; t.style.top = Math.max(0, y - t.offsetHeight - 8) + 'px'; },
+      hide() { t.hidden = true; } }; };
+  const measure = (svg, texts, cls) => { const g = svg.append('g').attr('class', cls || 'g-lab'); let m = 0; texts.forEach((s) => { const n = g.append('text').text(s).node(); m = Math.max(m, n.getComputedTextLength()); }); g.remove(); return m; };
+  const svgOf = (el, H) => { el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('aria-hidden', 'true'); return {W, svg}; };
+  const pct = (v, d = 0) => fmt(v, d) + '%';
+  const hbar = (el, rows, o) => {
+    const rowH = o.rowH || 22; el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('aria-hidden', 'true');
+    const vf = o.fmt || ((v) => pct(v, 1)), tf = o.fmt || ((v) => pct(v)); const lw = measure(svg, rows.map(o.label)) + 10; const vw = measure(svg, rows.map((r) => vf(o.value(r))), 'g-val') + 8;
+    const vals = rows.map(o.value), mn = Math.min(0, d3.min(vals)), mx = Math.max(0, d3.max(vals));
+    const m = {l: lw, r: vw, t: 6, b: 24}, H = m.t + m.b + rows.length * rowH; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const x = d3.scaleLinear().domain([mn, mx]).nice(5); x.domain([mn, x.domain()[1]]).range([m.l + (mn < 0 ? vw : 0), W - m.r]); const y = d3.scaleBand().domain(rows.map(o.label)).range([m.t, H - m.b]).padding(0.25);
+    svg.append('g').attr('class', 'g-grid').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / (o.fmt ? 150 : 110)))).tickFormat(tf).tickSizeOuter(0)).call((g) => g.select('.domain').remove());
+    const t = tip(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+    g.append('text').attr('class', 'g-lab').attr('x', m.l - 10).attr('y', (r) => y(o.label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(o.label).style('font-weight', (r) => o.hi(r) ? 600 : null).style('fill', (r) => o.hi(r) ? 'var(--color-fg)' : null);
+    g.append('rect').attr('x', (r) => x(Math.min(0, o.value(r)))).attr('y', (r) => y(o.label(r))).attr('height', y.bandwidth()).attr('width', (r) => Math.max(1, Math.abs(x(o.value(r)) - x(0)))).attr('rx', 3).style('fill', o.color);
+    g.append('text').attr('class', 'g-val').attr('x', (r) => o.value(r) < 0 ? x(o.value(r)) - 4 : x(o.value(r)) + 4).attr('text-anchor', (r) => o.value(r) < 0 ? 'end' : 'start').attr('y', (r) => y(o.label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => vf(o.value(r)));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    g.append('rect').attr('x', 0).attr('width', W).attr('y', (r) => y(o.label(r)) - 2).attr('height', y.bandwidth() + 4).style('fill', 'transparent')
+      .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show(o.tip(r), px, py); }).on('pointerleave', () => t.hide());
+  };
+  const dumbbell = (el, rows, o) => {
+    const rowH = 20; el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('aria-hidden', 'true');
+    const lw = measure(svg, rows.map((r) => r.country)) + 10, m = {l: lw, r: 16, t: 6, b: 24}, H = m.t + m.b + rows.length * rowH; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const vals = rows.flatMap((r) => [o.a(r), o.b(r)]); const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), d3.max(vals)]).nice().range([m.l, W - m.r]); const y = d3.scaleBand().domain(rows.map((r) => r.country)).range([m.t, H - m.b]).padding(0.3);
+    svg.append('g').attr('class', 'g-grid').selectAll('line').data(x.ticks(6)).join('line').attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 100))).tickFormat((v) => pct(v)).tickSizeOuter(0)).call((g) => g.select('.domain').remove());
+    const c = C(), t = tip(el), g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(0,${y(r.country) + y.bandwidth() / 2})`);
+    g.append('text').attr('class', 'g-lab').attr('x', m.l - 10).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.country).style('font-weight', (r) => o.hi(r) ? 600 : null).style('fill', (r) => o.hi(r) ? 'var(--color-fg)' : null);
+    g.append('line').attr('x1', (r) => x(o.a(r))).attr('x2', (r) => x(o.b(r))).style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(o.b(r))).attr('r', 5).style('fill', c.b).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(o.a(r))).attr('r', 5).style('fill', c.a).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.append('rect').attr('x', 0).attr('width', W).attr('y', -rowH / 2).attr('height', rowH).style('fill', 'transparent')
+      .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show(o.tip(r), px, py); }).on('pointerleave', () => t.hide());
+  };
+  const lines = (el, series, o = {}) => {
+    const H = el.clientHeight || 320; const {W, svg} = svgOf(el, H);
+    const all = series.flatMap((s) => s.pts); const xs = o.xd || d3.extent(all, (p) => p.x), ymax = d3.max(all, (p) => p.y);
+    const tf = o.fmt || ((v) => pct(v)); const m = {l: 8, r: measure(svg, [tf(ymax)]) + 12, t: 10, b: 26};
+    const x = d3.scaleLinear().domain(xs).range([m.l, W - m.r]); const y = d3.scaleLinear().domain([Math.min(0, d3.min(all, (p) => p.y)), ymax]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'g-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y).ticks(5).tickFormat(tf).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.format('d')).tickSizeOuter(0));
+    const ln = d3.line().defined((p) => p.y != null).x((p) => x(p.x)).y((p) => y(p.y));
+    series.forEach((s) => { const pts = []; s.pts.forEach((p, i) => { if (i && p.x - s.pts[i - 1].x > 1) pts.push({x: p.x - 0.5, y: null}); pts.push(p); });
+      svg.append('path').attr('d', ln(pts)).style('fill', 'none').style('stroke', s.color).style('stroke-width', 2).style('stroke-dasharray', s.dash || null);
+      s.pts.filter((p) => p.mark).forEach((p) => svg.append('circle').attr('cx', x(p.x)).attr('cy', y(p.y)).attr('r', 5).style('fill', 'var(--color-bg)').style('stroke', s.color).style('stroke-width', 2)); });
+    const t = tip(el), cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); const yr = Math.round(x.invert(px)); cross.attr('x1', x(yr)).attr('x2', x(yr)).style('display', null);
+        const ls = [String(yr)]; series.forEach((s) => { const p = s.pts.find((q) => q.x === yr); if (p) ls.push(`${s.name}: ${fmt(p.y, o.dec ?? 1)}${o.unit ?? '%'}${p.mark ? ' (method break)' : ''}`); }); t.show(ls, px, py); })
+      .on('pointerleave', () => { t.hide(); cross.style('display', 'none'); });
+  };
+  const colbars = (el, rows, o) => {
+    const H = el.clientHeight || 260; const {W, svg} = svgOf(el, H); const m = {l: 8, r: 8, t: 22, b: 28};
+    const x = d3.scaleBand().domain(rows.map(o.label)).range([m.l, W - m.r]).padding(0.3); const y = d3.scaleLinear().domain([0, d3.max(rows, o.value)]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    const t = tip(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+    g.append('rect').attr('x', (r) => x(o.label(r))).attr('width', x.bandwidth()).attr('y', (r) => y(o.value(r))).attr('height', (r) => y(0) - y(o.value(r))).attr('rx', 4).style('fill', o.color);
+    g.append('text').attr('class', 'g-val').attr('x', (r) => x(o.label(r)) + x.bandwidth() / 2).attr('y', (r) => y(o.value(r)) - 6).attr('text-anchor', 'middle').text(o.text);
+    g.append('rect').attr('x', (r) => x(o.label(r))).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show(o.tip(r), px, py); }).on('pointerleave', () => t.hide());
+  };
+  return {fmt, pct, C, where, status, tip, measure, svgOf, hbar, dumbbell, lines, colbars};
+})();
+</script>
+
+<script>
+document.querySelectorAll('[data-swatch]').forEach((s) => { s.style.background = G.C()[s.dataset.swatch]; });
+const members = (rows) => rows.filter((r) => r.geo !== 'EU27_2020');
+const latest = (rows) => rows.reduce((a, b) => (+b.year > +a.year ? b : a));
+
+dash.calc('cost_now', {title: 'Hungary: cost per recipient, latest year', description: 'Pension spending ÷ recipients, per year and per month, Hungary, latest year.', inputs: ['trend'],
+  fn: (trend) => { const r = latest(trend.filter((q) => q.geo === 'HU' && q.spend_mio_huf != null && q.recipients != null)); const y = r.spend_mio_huf * 1e6 / r.recipients;
+    return [{year: r.year, spend_bn_huf: Math.round(r.spend_mio_huf / 1000), recipients_m: Math.round(r.recipients / 1e4) / 100, year_huf_m: Math.round(y / 1e4) / 100, year_huf: Math.round(y), month_huf: Math.round(y / 12 / 1000) * 1000}]; }});
+
+dash.calc('per_recipient', {title: 'Hungary: monthly spending per recipient by year', description: 'Spending ÷ recipients ÷ 12, in current prices and constant 2015 prices.', inputs: ['trend'],
+  fn: (trend) => trend.filter((q) => q.geo === 'HU' && q.spend_mio_huf != null && q.recipients != null).map((q) => ({year: q.year, nominal_month: Math.round(q.spend_mio_huf * 1e6 / q.recipients / 12), real_month: Math.round(q.spend_mio_huf_2015prices * 1e6 / q.recipients / 12)})).sort((a, b) => a.year - b.year)});
+
+dash.calc('lifetime', {title: 'Approximate lifetime cost from 65', description: 'Latest yearly cost per recipient × remaining life expectancy at 65 (latest year), by sex.', inputs: ['trend', 'life_exp'],
+  fn: (trend, life) => { const r = latest(trend.filter((q) => q.geo === 'HU' && q.spend_mio_huf != null && q.recipients != null)); const yearly = r.spend_mio_huf * 1e6 / r.recipients;
+    return ['F', 'M', 'T'].map((sex) => { const l = latest(life.filter((q) => q.geo === 'HU' && q.sex === sex)); return {sex, label: {F: 'Women', M: 'Men', T: 'Everyone'}[sex], years: l.years, le_year: l.year, lifetime_huf_m: Math.round(yearly * l.years / 1e6)}; }); }});
+
+dash.calc('eu_rank', {title: 'Rank in pension spending', description: 'Each member state\'s position counting from the lowest share of GDP (1 = lowest).', inputs: ['eu_spend'],
+  fn: (eu) => members(eu).sort((a, b) => a.pct_gdp - b.pct_gdp).map((r, i) => ({geo: r.geo, rank_low: i + 1}))});
+
+dash.calc('eu_pps', {title: 'Spending per recipient in PPS', description: 'Pension spending in million PPS × 1,000,000 ÷ recipients, by country.', inputs: ['eu_spend'],
+  fn: (eu) => eu.filter((r) => r.spend_mio_pps != null).map((r) => ({geo: r.geo, country: r.country, pps_year: Math.round(r.spend_mio_pps * 1e6 / r.recipients)}))});
+
+dash.calc('type_share', {title: 'Share of spending by pension type', description: 'Each type\'s share of Hungary\'s total pension spending.', inputs: ['hu_types'],
+  fn: (types) => { const t = types.reduce((a, r) => a + r.spend_mio_huf, 0); return types.map((r) => ({type: r.type, share: Math.round(r.spend_mio_huf / t * 1000) / 10})); }});
+
+dash.calc('workers', {title: 'Employed people per pension recipient', description: 'Employed people aged 20–64 (thousands × 1,000) ÷ pension recipients, by year.', inputs: ['trend'],
+  fn: (trend) => trend.filter((q) => q.recipients != null && q.employed_20_64_thousand != null).map((q) => ({geo: q.geo, year: q.year, per_recipient: Math.round(q.employed_20_64_thousand * 1000 / q.recipients * 100) / 100}))});
+
+dash.draw('num', (el) => { const s = dash.data(el.dataset.source); if (s.status !== 'ok') { el.textContent = '—'; return; }
+  const r = G.where(s.data, el.dataset.where || ''), d = el.dataset.dec != null ? +el.dataset.dec : 1, v = r ? r[el.dataset.field] : null;
+  el.textContent = v == null ? '—' : el.dataset.plain ? String(v) : G.fmt(+v, d); });
+
+const huf = (v) => 'HUF ' + Math.round(v).toLocaleString('en-US');
+dash.draw('per-recipient-lines', (el) => { const s = dash.data('per_recipient'); if (!G.status(el, s)) return; const c = G.C();
+  const H = el.clientHeight || 340; const {W, svg} = G.svgOf(el, H); const rows = s.data; const m = {l: 8, r: G.measure(svg, [huf(250000)]) + 12, t: 10, b: 26};
+  const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.year)).range([m.l, W - m.r]), y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.nominal_month, r.real_month))]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'g-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y).ticks(5).tickFormat((v) => huf(v)).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.format('d')).tickSizeOuter(0));
+  [['nominal_month', c.hu], ['real_month', c.a]].forEach(([k, col]) => svg.append('path').attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r[k]))(rows)).style('fill', 'none').style('stroke', col).style('stroke-width', 2.2));
+  const t = G.tip(el), cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); const yr = Math.round(x.invert(px)); const r = rows.find((q) => q.year === yr); if (!r) return; cross.attr('x1', x(yr)).attr('x2', x(yr)).style('display', null);
+      t.show([String(yr), `Current prices: ${huf(r.nominal_month)} a month`, `2015 prices: ${huf(r.real_month)} a month`], px, py); })
+    .on('pointerleave', () => { t.hide(); cross.style('display', 'none'); }); });
+
+dash.draw('lifetime-bars', (el) => { const s = dash.data('lifetime'); if (!G.status(el, s)) return; const c = G.C();
+  el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('aria-hidden', 'true'); const rows = s.data, rowH = 34;
+  const lw = G.measure(svg, rows.map((r) => r.label)) + 12, vw = G.measure(svg, ['HUF 99 M · 99.9 years'], 'g-val') + 10, m = {l: lw, r: vw, t: 4, b: 4}, H = m.t + m.b + rows.length * rowH; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.lifetime_huf_m)]).range([m.l, W - m.r]), y = d3.scaleBand().domain(rows.map((r) => r.sex)).range([m.t, H - m.b]).padding(0.25);
+  const t = G.tip(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+  g.append('text').attr('class', 'g-lab').attr('x', m.l - 10).attr('y', (r) => y(r.sex) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.label);
+  g.append('rect').attr('x', m.l).attr('y', (r) => y(r.sex)).attr('height', y.bandwidth()).attr('width', (r) => x(r.lifetime_huf_m) - m.l).attr('rx', 4).style('fill', (r) => r.sex === 'F' ? c.hu : r.sex === 'M' ? c.a : c.muted);
+  g.append('text').attr('class', 'g-val').attr('x', (r) => x(r.lifetime_huf_m) + 6).attr('y', (r) => y(r.sex) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => `HUF ${r.lifetime_huf_m} M · ${G.fmt(r.years)} years`);
+  g.append('rect').attr('x', 0).attr('width', W).attr('y', (r) => y(r.sex)).attr('height', y.bandwidth()).style('fill', 'transparent')
+    .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show([r.label, `Life expectancy at 65: ${G.fmt(r.years)} years (${r.le_year})`, `Approximate lifetime cost: HUF ${r.lifetime_huf_m} million`], px, py); }).on('pointerleave', () => t.hide()); });
+
+dash.draw('le-lines', (el) => { const s = dash.data('life_exp'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (g, sx) => s.data.filter((r) => r.geo === g && r.sex === sx && r.year >= 1990).map((r) => ({x: r.year, y: r.years})).sort((a, b) => a.x - b.x);
+  G.lines(el, [{name: 'EU, men', color: c.b, pts: by('EU27_2020', 'M')}, {name: 'EU, women', color: c.eu, pts: by('EU27_2020', 'F')}, {name: 'Hungary, men', color: c.a, pts: by('HU', 'M')}, {name: 'Hungary, women', color: c.hu, pts: by('HU', 'F')}], {unit: ' years', fmt: (v) => G.fmt(v, 0)}); });
+
+dash.draw('gdp-bars', (el) => { const s = dash.data('eu_spend'); if (!G.status(el, s)) return; const c = G.C(); const rows = [...s.data].sort((a, b) => b.pct_gdp - a.pct_gdp);
+  G.hbar(el, rows, {label: (r) => r.country, value: (r) => r.pct_gdp, hi: (r) => r.geo === 'HU' || r.geo === 'EU27_2020', color: (r) => r.geo === 'HU' ? c.hu : r.geo === 'EU27_2020' ? c.eu : c.muted,
+    tip: (r) => [r.country, `Pension spending: ${G.pct(r.pct_gdp, 1)} of GDP`, `${r.year}${r.flag ? ' (provisional or estimated)' : ''}`]}); });
+
+dash.draw('pps-bars', (el) => { const s = dash.data('eu_pps'); if (!G.status(el, s)) return; const c = G.C(); const rows = [...s.data].sort((a, b) => b.pps_year - a.pps_year);
+  G.hbar(el, rows, {label: (r) => r.country, value: (r) => r.pps_year, fmt: (v) => Math.round(v).toLocaleString('en-US'), hi: (r) => r.geo === 'HU' || r.geo === 'EU27_2020', color: (r) => r.geo === 'HU' ? c.hu : r.geo === 'EU27_2020' ? c.eu : c.muted,
+    tip: (r) => [r.country, `${Math.round(r.pps_year).toLocaleString('en-US')} PPS per recipient a year`]}); });
+
+dash.draw('type-bars', (el) => { const s = dash.data('hu_types'); if (!G.status(el, s)) return; const c = G.C(); const rows = s.data.map((r) => ({...r, bn: r.spend_mio_huf / 1000}));
+  G.hbar(el, rows, {label: (r) => r.label, value: (r) => r.bn, fmt: (v) => 'HUF ' + Math.round(v).toLocaleString('en-US') + ' bn', hi: (r) => r.type === 'OLD', color: (r) => r.type === 'OLD' ? c.hu : c.muted, rowH: 30,
+    tip: (r) => [r.label, `HUF ${Math.round(r.bn).toLocaleString('en-US')} billion, ${r.year}`]}); });
+
+dash.draw('workers-lines', (el) => { const s = dash.data('workers'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (g) => s.data.filter((r) => r.geo === g).map((r) => ({x: r.year, y: r.per_recipient})).sort((a, b) => a.x - b.x);
+  G.lines(el, [{name: 'EU', color: c.eu, pts: by('EU27_2020')}, {name: 'Hungary', color: c.hu, pts: by('HU')}], {unit: '', fmt: (v) => G.fmt(v, 1), dec: 2}); });
+
+dash.draw('dep-lines', (el) => { const s = dash.data('dependency'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (g, k) => s.data.filter((r) => r.geo === g && r.kind === k).map((r) => ({x: r.year, y: r.ratio})).sort((a, b) => a.x - b.x);
+  const join = (g) => { const o = by(g, 'observed'); return [o[o.length - 1], ...by(g, 'projected')]; };
+  G.lines(el, [{name: 'EU', color: c.eu, pts: by('EU27_2020', 'observed')}, {name: 'EU, projected', color: c.eu, dash: '5 4', pts: join('EU27_2020')}, {name: 'Hungary', color: c.hu, pts: by('HU', 'observed')}, {name: 'Hungary, projected', color: c.hu, dash: '5 4', pts: join('HU')}], {unit: ' per 100', fmt: (v) => G.fmt(v, 0)}); });
+
+const adeqLines = (metric, opts) => (el) => { const s = dash.data('adequacy'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (g) => s.data.filter((r) => r.metric === metric && r.geo === g && r.sex === 'T').map((r) => ({x: r.year, y: r.value})).sort((a, b) => a.x - b.x);
+  G.lines(el, [{name: 'EU', color: c.eu, pts: by('EU27_2020')}, {name: 'Hungary', color: c.hu, pts: by('HU')}], opts); };
+dash.draw('rr-lines', adeqLines('replacement', {unit: '', fmt: (v) => G.fmt(v, 1), dec: 2}));
+dash.draw('pov-lines', adeqLines('poverty', {}));
+
+let sexPick = 'T';
+dash.draw('calc', (el) => { const n = dash.data('cost_now'), l = dash.data('lifetime'); if (!G.status(el, n, l)) return; el.replaceChildren();
+  const avgYear = n.data[0].year_huf, inp = parseFloat((document.getElementById('c-pension') || {}).value);
+  const pay = Math.min(14, Math.max(12, parseFloat((document.getElementById('c-payments') || {}).value) || 13)); const le = l.data.find((r) => r.sex === sexPick);
+  const pension = isFinite(inp) ? inp : Math.round(avgYear / pay);
+  const yearly = pension * pay, total = yearly * le.years;
+  const out = document.createElement('div'); out.className = 'g-out';
+  [[huf(yearly), 'a year'], [huf(total), `over ${G.fmt(le.years)} years from 65 (${le.label.toLowerCase()})`], [G.fmt(total / (avgYear * le.years) * 100, 0) + '%', 'of an average retirement\'s cost']].forEach(([v, lab]) => {
+    const card = document.createElement('div'); card.className = 'g-card'; const k = document.createElement('div'); k.className = 'g-kpi-num'; k.textContent = v; const p = document.createElement('p'); p.className = 'g-kpi-note'; p.textContent = lab; card.append(k, p); out.append(card); });
+  const note = document.createElement('p'); note.className = 'g-note'; note.textContent = isFinite(inp) ? `Using your pension of ${huf(pension)} a month.` : `Using Hungary's average: ${huf(avgYear)} a year per recipient, paid as ${pay} payments of ${huf(pension)}.`; el.append(out, note); });
+['c-pension', 'c-payments'].forEach((id) => { const e = document.getElementById(id); if (e) e.addEventListener('input', () => dash.draw('calc')); });
+document.querySelectorAll('[data-sex]').forEach((b) => b.addEventListener('click', () => { sexPick = b.dataset.sex; document.querySelectorAll('[data-sex]').forEach((q) => q.setAttribute('aria-pressed', String(q === b))); dash.draw('calc'); }));
+</script>

@@ -1,0 +1,101 @@
+<script>
+document.querySelectorAll('[data-swatch]').forEach((s) => { s.style.background = G.C()[s.dataset.swatch]; });
+const members = (rows) => rows.filter((r) => r.geo !== 'EU27_2020');
+const latest = (rows) => rows.reduce((a, b) => (+b.year > +a.year ? b : a));
+
+dash.calc('cost_now', {title: 'Hungary: cost per recipient, latest year', description: 'Pension spending ÷ recipients, per year and per month, Hungary, latest year.', inputs: ['trend'],
+  fn: (trend) => { const r = latest(trend.filter((q) => q.geo === 'HU' && q.spend_mio_huf != null && q.recipients != null)); const y = r.spend_mio_huf * 1e6 / r.recipients;
+    return [{year: r.year, spend_bn_huf: Math.round(r.spend_mio_huf / 1000), recipients_m: Math.round(r.recipients / 1e4) / 100, year_huf_m: Math.round(y / 1e4) / 100, year_huf: Math.round(y), month_huf: Math.round(y / 12 / 1000) * 1000}]; }});
+
+dash.calc('per_recipient', {title: 'Hungary: monthly spending per recipient by year', description: 'Spending ÷ recipients ÷ 12, in current prices and constant 2015 prices.', inputs: ['trend'],
+  fn: (trend) => trend.filter((q) => q.geo === 'HU' && q.spend_mio_huf != null && q.recipients != null).map((q) => ({year: q.year, nominal_month: Math.round(q.spend_mio_huf * 1e6 / q.recipients / 12), real_month: Math.round(q.spend_mio_huf_2015prices * 1e6 / q.recipients / 12)})).sort((a, b) => a.year - b.year)});
+
+dash.calc('lifetime', {title: 'Approximate lifetime cost from 65', description: 'Latest yearly cost per recipient × remaining life expectancy at 65 (latest year), by sex.', inputs: ['trend', 'life_exp'],
+  fn: (trend, life) => { const r = latest(trend.filter((q) => q.geo === 'HU' && q.spend_mio_huf != null && q.recipients != null)); const yearly = r.spend_mio_huf * 1e6 / r.recipients;
+    return ['F', 'M', 'T'].map((sex) => { const l = latest(life.filter((q) => q.geo === 'HU' && q.sex === sex)); return {sex, label: {F: 'Women', M: 'Men', T: 'Everyone'}[sex], years: l.years, le_year: l.year, lifetime_huf_m: Math.round(yearly * l.years / 1e6)}; }); }});
+
+dash.calc('eu_rank', {title: 'Rank in pension spending', description: 'Each member state\'s position counting from the lowest share of GDP (1 = lowest).', inputs: ['eu_spend'],
+  fn: (eu) => members(eu).sort((a, b) => a.pct_gdp - b.pct_gdp).map((r, i) => ({geo: r.geo, rank_low: i + 1}))});
+
+dash.calc('eu_pps', {title: 'Spending per recipient in PPS', description: 'Pension spending in million PPS × 1,000,000 ÷ recipients, by country.', inputs: ['eu_spend'],
+  fn: (eu) => eu.filter((r) => r.spend_mio_pps != null).map((r) => ({geo: r.geo, country: r.country, pps_year: Math.round(r.spend_mio_pps * 1e6 / r.recipients)}))});
+
+dash.calc('type_share', {title: 'Share of spending by pension type', description: 'Each type\'s share of Hungary\'s total pension spending.', inputs: ['hu_types'],
+  fn: (types) => { const t = types.reduce((a, r) => a + r.spend_mio_huf, 0); return types.map((r) => ({type: r.type, share: Math.round(r.spend_mio_huf / t * 1000) / 10})); }});
+
+dash.calc('workers', {title: 'Employed people per pension recipient', description: 'Employed people aged 20–64 (thousands × 1,000) ÷ pension recipients, by year.', inputs: ['trend'],
+  fn: (trend) => trend.filter((q) => q.recipients != null && q.employed_20_64_thousand != null).map((q) => ({geo: q.geo, year: q.year, per_recipient: Math.round(q.employed_20_64_thousand * 1000 / q.recipients * 100) / 100}))});
+
+dash.draw('num', (el) => { const s = dash.data(el.dataset.source); if (s.status !== 'ok') { el.textContent = '—'; return; }
+  const r = G.where(s.data, el.dataset.where || ''), d = el.dataset.dec != null ? +el.dataset.dec : 1, v = r ? r[el.dataset.field] : null;
+  el.textContent = v == null ? '—' : el.dataset.plain ? String(v) : G.fmt(+v, d); });
+
+const huf = (v) => 'HUF ' + Math.round(v).toLocaleString('en-US');
+dash.draw('per-recipient-lines', (el) => { const s = dash.data('per_recipient'); if (!G.status(el, s)) return; const c = G.C();
+  const H = el.clientHeight || 340; const {W, svg} = G.svgOf(el, H); const rows = s.data; const m = {l: 8, r: G.measure(svg, [huf(250000)]) + 12, t: 10, b: 26};
+  const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.year)).range([m.l, W - m.r]), y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.nominal_month, r.real_month))]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'g-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y).ticks(5).tickFormat((v) => huf(v)).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.format('d')).tickSizeOuter(0));
+  [['nominal_month', c.hu], ['real_month', c.a]].forEach(([k, col]) => svg.append('path').attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r[k]))(rows)).style('fill', 'none').style('stroke', col).style('stroke-width', 2.2));
+  const t = G.tip(el), cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); const yr = Math.round(x.invert(px)); const r = rows.find((q) => q.year === yr); if (!r) return; cross.attr('x1', x(yr)).attr('x2', x(yr)).style('display', null);
+      t.show([String(yr), `Current prices: ${huf(r.nominal_month)} a month`, `2015 prices: ${huf(r.real_month)} a month`], px, py); })
+    .on('pointerleave', () => { t.hide(); cross.style('display', 'none'); }); });
+
+dash.draw('lifetime-bars', (el) => { const s = dash.data('lifetime'); if (!G.status(el, s)) return; const c = G.C();
+  el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('aria-hidden', 'true'); const rows = s.data, rowH = 34;
+  const lw = G.measure(svg, rows.map((r) => r.label)) + 12, vw = G.measure(svg, ['HUF 99 M · 99.9 years'], 'g-val') + 10, m = {l: lw, r: vw, t: 4, b: 4}, H = m.t + m.b + rows.length * rowH; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.lifetime_huf_m)]).range([m.l, W - m.r]), y = d3.scaleBand().domain(rows.map((r) => r.sex)).range([m.t, H - m.b]).padding(0.25);
+  const t = G.tip(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+  g.append('text').attr('class', 'g-lab').attr('x', m.l - 10).attr('y', (r) => y(r.sex) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.label);
+  g.append('rect').attr('x', m.l).attr('y', (r) => y(r.sex)).attr('height', y.bandwidth()).attr('width', (r) => x(r.lifetime_huf_m) - m.l).attr('rx', 4).style('fill', (r) => r.sex === 'F' ? c.hu : r.sex === 'M' ? c.a : c.muted);
+  g.append('text').attr('class', 'g-val').attr('x', (r) => x(r.lifetime_huf_m) + 6).attr('y', (r) => y(r.sex) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => `HUF ${r.lifetime_huf_m} M · ${G.fmt(r.years)} years`);
+  g.append('rect').attr('x', 0).attr('width', W).attr('y', (r) => y(r.sex)).attr('height', y.bandwidth()).style('fill', 'transparent')
+    .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show([r.label, `Life expectancy at 65: ${G.fmt(r.years)} years (${r.le_year})`, `Approximate lifetime cost: HUF ${r.lifetime_huf_m} million`], px, py); }).on('pointerleave', () => t.hide()); });
+
+dash.draw('le-lines', (el) => { const s = dash.data('life_exp'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (g, sx) => s.data.filter((r) => r.geo === g && r.sex === sx && r.year >= 1990).map((r) => ({x: r.year, y: r.years})).sort((a, b) => a.x - b.x);
+  G.lines(el, [{name: 'EU, men', color: c.b, pts: by('EU27_2020', 'M')}, {name: 'EU, women', color: c.eu, pts: by('EU27_2020', 'F')}, {name: 'Hungary, men', color: c.a, pts: by('HU', 'M')}, {name: 'Hungary, women', color: c.hu, pts: by('HU', 'F')}], {unit: ' years', fmt: (v) => G.fmt(v, 0)}); });
+
+dash.draw('gdp-bars', (el) => { const s = dash.data('eu_spend'); if (!G.status(el, s)) return; const c = G.C(); const rows = [...s.data].sort((a, b) => b.pct_gdp - a.pct_gdp);
+  G.hbar(el, rows, {label: (r) => r.country, value: (r) => r.pct_gdp, hi: (r) => r.geo === 'HU' || r.geo === 'EU27_2020', color: (r) => r.geo === 'HU' ? c.hu : r.geo === 'EU27_2020' ? c.eu : c.muted,
+    tip: (r) => [r.country, `Pension spending: ${G.pct(r.pct_gdp, 1)} of GDP`, `${r.year}${r.flag ? ' (provisional or estimated)' : ''}`]}); });
+
+dash.draw('pps-bars', (el) => { const s = dash.data('eu_pps'); if (!G.status(el, s)) return; const c = G.C(); const rows = [...s.data].sort((a, b) => b.pps_year - a.pps_year);
+  G.hbar(el, rows, {label: (r) => r.country, value: (r) => r.pps_year, fmt: (v) => Math.round(v).toLocaleString('en-US'), hi: (r) => r.geo === 'HU' || r.geo === 'EU27_2020', color: (r) => r.geo === 'HU' ? c.hu : r.geo === 'EU27_2020' ? c.eu : c.muted,
+    tip: (r) => [r.country, `${Math.round(r.pps_year).toLocaleString('en-US')} PPS per recipient a year`]}); });
+
+dash.draw('type-bars', (el) => { const s = dash.data('hu_types'); if (!G.status(el, s)) return; const c = G.C(); const rows = s.data.map((r) => ({...r, bn: r.spend_mio_huf / 1000}));
+  G.hbar(el, rows, {label: (r) => r.label, value: (r) => r.bn, fmt: (v) => 'HUF ' + Math.round(v).toLocaleString('en-US') + ' bn', hi: (r) => r.type === 'OLD', color: (r) => r.type === 'OLD' ? c.hu : c.muted, rowH: 30,
+    tip: (r) => [r.label, `HUF ${Math.round(r.bn).toLocaleString('en-US')} billion, ${r.year}`]}); });
+
+dash.draw('workers-lines', (el) => { const s = dash.data('workers'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (g) => s.data.filter((r) => r.geo === g).map((r) => ({x: r.year, y: r.per_recipient})).sort((a, b) => a.x - b.x);
+  G.lines(el, [{name: 'EU', color: c.eu, pts: by('EU27_2020')}, {name: 'Hungary', color: c.hu, pts: by('HU')}], {unit: '', fmt: (v) => G.fmt(v, 1), dec: 2}); });
+
+dash.draw('dep-lines', (el) => { const s = dash.data('dependency'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (g, k) => s.data.filter((r) => r.geo === g && r.kind === k).map((r) => ({x: r.year, y: r.ratio})).sort((a, b) => a.x - b.x);
+  const join = (g) => { const o = by(g, 'observed'); return [o[o.length - 1], ...by(g, 'projected')]; };
+  G.lines(el, [{name: 'EU', color: c.eu, pts: by('EU27_2020', 'observed')}, {name: 'EU, projected', color: c.eu, dash: '5 4', pts: join('EU27_2020')}, {name: 'Hungary', color: c.hu, pts: by('HU', 'observed')}, {name: 'Hungary, projected', color: c.hu, dash: '5 4', pts: join('HU')}], {unit: ' per 100', fmt: (v) => G.fmt(v, 0)}); });
+
+const adeqLines = (metric, opts) => (el) => { const s = dash.data('adequacy'); if (!G.status(el, s)) return; const c = G.C();
+  const by = (g) => s.data.filter((r) => r.metric === metric && r.geo === g && r.sex === 'T').map((r) => ({x: r.year, y: r.value})).sort((a, b) => a.x - b.x);
+  G.lines(el, [{name: 'EU', color: c.eu, pts: by('EU27_2020')}, {name: 'Hungary', color: c.hu, pts: by('HU')}], opts); };
+dash.draw('rr-lines', adeqLines('replacement', {unit: '', fmt: (v) => G.fmt(v, 1), dec: 2}));
+dash.draw('pov-lines', adeqLines('poverty', {}));
+
+let sexPick = 'T';
+dash.draw('calc', (el) => { const n = dash.data('cost_now'), l = dash.data('lifetime'); if (!G.status(el, n, l)) return; el.replaceChildren();
+  const avgYear = n.data[0].year_huf, inp = parseFloat((document.getElementById('c-pension') || {}).value);
+  const pay = Math.min(14, Math.max(12, parseFloat((document.getElementById('c-payments') || {}).value) || 13)); const le = l.data.find((r) => r.sex === sexPick);
+  const pension = isFinite(inp) ? inp : Math.round(avgYear / pay);
+  const yearly = pension * pay, total = yearly * le.years;
+  const out = document.createElement('div'); out.className = 'g-out';
+  [[huf(yearly), 'a year'], [huf(total), `over ${G.fmt(le.years)} years from 65 (${le.label.toLowerCase()})`], [G.fmt(total / (avgYear * le.years) * 100, 0) + '%', 'of an average retirement\'s cost']].forEach(([v, lab]) => {
+    const card = document.createElement('div'); card.className = 'g-card'; const k = document.createElement('div'); k.className = 'g-kpi-num'; k.textContent = v; const p = document.createElement('p'); p.className = 'g-kpi-note'; p.textContent = lab; card.append(k, p); out.append(card); });
+  const note = document.createElement('p'); note.className = 'g-note'; note.textContent = isFinite(inp) ? `Using your pension of ${huf(pension)} a month.` : `Using Hungary's average: ${huf(avgYear)} a year per recipient, paid as ${pay} payments of ${huf(pension)}.`; el.append(out, note); });
+['c-pension', 'c-payments'].forEach((id) => { const e = document.getElementById(id); if (e) e.addEventListener('input', () => dash.draw('calc')); });
+document.querySelectorAll('[data-sex]').forEach((b) => b.addEventListener('click', () => { sexPick = b.dataset.sex; document.querySelectorAll('[data-sex]').forEach((q) => q.setAttribute('aria-pressed', String(q === b))); dash.draw('calc'); }));
+</script>

@@ -1,0 +1,74 @@
+<script>
+window.G = (() => {
+  const fmt = (v, d = 1) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const C = () => { const k = dash.colors; return {hu: k[0], us: k[1], eu: k[2], a: k[3] || k[1], b: k[4] || k[2], oecd: 'var(--cds-chart-muted)', muted: 'var(--cds-chart-muted)', ref: 'var(--cds-chart-reference)', ink: 'var(--color-fg)'}; };
+  const where = (rows, w) => { const p = (w || '').split('&').filter(Boolean).map((s) => s.split('=').map(decodeURIComponent)); return (rows || []).find((r) => p.every(([k, v]) => String(r[k]) === v)); };
+  const status = (el, ...ss) => { const bad = ss.find((s) => s.status !== 'ok'); if (!bad) return true; el.replaceChildren(); const p = document.createElement('p'); p.className = 'g-note'; p.textContent = bad.status === 'error' ? 'This data could not be loaded.' : '—'; el.append(p); return false; };
+  const tip = (el) => { const t = document.createElement('div'); t.className = 'g-tip'; t.hidden = true; el.append(t);
+    return { show(lines, x, y) { t.replaceChildren(...lines.map((l, i) => { const d = document.createElement('div'); if (i === 0) { const b = document.createElement('b'); b.textContent = l; d.append(b); } else d.textContent = l; return d; })); t.hidden = false;
+        const w = el.clientWidth, tw = t.offsetWidth; t.style.left = Math.max(0, Math.min(w - tw, x + 12)) + 'px'; t.style.top = Math.max(0, y - t.offsetHeight - 8) + 'px'; },
+      hide() { t.hidden = true; } }; };
+  const measure = (svg, texts, cls) => { const g = svg.append('g').attr('class', cls || 'g-lab'); let m = 0; texts.forEach((s) => { const n = g.append('text').text(s).node(); m = Math.max(m, n.getComputedTextLength()); }); g.remove(); return m; };
+  const svgOf = (el, H) => { el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('aria-hidden', 'true'); return {W, svg}; };
+  const pct = (v, d = 0) => fmt(v, d) + '%';
+  const hbar = (el, rows, o) => {
+    const rowH = o.rowH || 22; el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('aria-hidden', 'true');
+    const vf = o.fmt || ((v) => pct(v, 1)), tf = o.fmt || ((v) => pct(v)); const lw = measure(svg, rows.map(o.label)) + 10; const vw = measure(svg, rows.map((r) => vf(o.value(r))), 'g-val') + 8;
+    const vals = rows.map(o.value), mn = Math.min(0, d3.min(vals)), mx = Math.max(0, d3.max(vals));
+    const m = {l: lw, r: vw, t: 6, b: 24}, H = m.t + m.b + rows.length * rowH; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const x = d3.scaleLinear().domain([mn, mx]).nice(5); x.domain([mn, x.domain()[1]]).range([m.l + (mn < 0 ? vw : 0), W - m.r]); const y = d3.scaleBand().domain(rows.map(o.label)).range([m.t, H - m.b]).padding(0.25);
+    svg.append('g').attr('class', 'g-grid').selectAll('line').data(x.ticks(5)).join('line').attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / (o.fmt ? 150 : 110)))).tickFormat(tf).tickSizeOuter(0)).call((g) => g.select('.domain').remove());
+    const t = tip(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+    g.append('text').attr('class', 'g-lab').attr('x', m.l - 10).attr('y', (r) => y(o.label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(o.label).style('font-weight', (r) => o.hi(r) ? 600 : null).style('fill', (r) => o.hi(r) ? 'var(--color-fg)' : null);
+    g.append('rect').attr('x', (r) => x(Math.min(0, o.value(r)))).attr('y', (r) => y(o.label(r))).attr('height', y.bandwidth()).attr('width', (r) => Math.max(1, Math.abs(x(o.value(r)) - x(0)))).attr('rx', 3).style('fill', o.color);
+    g.append('text').attr('class', 'g-val').attr('x', (r) => o.value(r) < 0 ? x(o.value(r)) - 4 : x(o.value(r)) + 4).attr('text-anchor', (r) => o.value(r) < 0 ? 'end' : 'start').attr('y', (r) => y(o.label(r)) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => vf(o.value(r)));
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-axis)');
+    g.append('rect').attr('x', 0).attr('width', W).attr('y', (r) => y(o.label(r)) - 2).attr('height', y.bandwidth() + 4).style('fill', 'transparent')
+      .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show(o.tip(r), px, py); }).on('pointerleave', () => t.hide());
+  };
+  const dumbbell = (el, rows, o) => {
+    const rowH = 20; el.replaceChildren(); const W = el.clientWidth; const svg = d3.select(el).append('svg').attr('aria-hidden', 'true');
+    const lw = measure(svg, rows.map((r) => r.country)) + 10, m = {l: lw, r: 16, t: 6, b: 24}, H = m.t + m.b + rows.length * rowH; svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+    const vals = rows.flatMap((r) => [o.a(r), o.b(r)]); const x = d3.scaleLinear().domain([Math.min(0, d3.min(vals)), d3.max(vals)]).nice().range([m.l, W - m.r]); const y = d3.scaleBand().domain(rows.map((r) => r.country)).range([m.t, H - m.b]).padding(0.3);
+    svg.append('g').attr('class', 'g-grid').selectAll('line').data(x.ticks(6)).join('line').attr('x1', x).attr('x2', x).attr('y1', m.t).attr('y2', H - m.b);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 100))).tickFormat((v) => pct(v)).tickSizeOuter(0)).call((g) => g.select('.domain').remove());
+    const c = C(), t = tip(el), g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(0,${y(r.country) + y.bandwidth() / 2})`);
+    g.append('text').attr('class', 'g-lab').attr('x', m.l - 10).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.country).style('font-weight', (r) => o.hi(r) ? 600 : null).style('fill', (r) => o.hi(r) ? 'var(--color-fg)' : null);
+    g.append('line').attr('x1', (r) => x(o.a(r))).attr('x2', (r) => x(o.b(r))).style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(o.b(r))).attr('r', 5).style('fill', c.b).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.append('circle').attr('cx', (r) => x(o.a(r))).attr('r', 5).style('fill', c.a).style('stroke', 'var(--color-bg)').style('stroke-width', 2);
+    g.append('rect').attr('x', 0).attr('width', W).attr('y', -rowH / 2).attr('height', rowH).style('fill', 'transparent')
+      .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show(o.tip(r), px, py); }).on('pointerleave', () => t.hide());
+  };
+  const lines = (el, series, o = {}) => {
+    const H = el.clientHeight || 320; const {W, svg} = svgOf(el, H);
+    const all = series.flatMap((s) => s.pts); const xs = o.xd || d3.extent(all, (p) => p.x), ymax = d3.max(all, (p) => p.y);
+    const tf = o.fmt || ((v) => pct(v)); const m = {l: 8, r: measure(svg, [tf(ymax)]) + 12, t: 10, b: 26};
+    const x = d3.scaleLinear().domain(xs).range([m.l, W - m.r]); const y = d3.scaleLinear().domain([Math.min(0, d3.min(all, (p) => p.y)), ymax]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'g-grid').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y).ticks(5).tickFormat(tf).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').remove());
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.format('d')).tickSizeOuter(0));
+    const ln = d3.line().defined((p) => p.y != null).x((p) => x(p.x)).y((p) => y(p.y));
+    series.forEach((s) => { const pts = []; s.pts.forEach((p, i) => { if (i && p.x - s.pts[i - 1].x > 1) pts.push({x: p.x - 0.5, y: null}); pts.push(p); });
+      svg.append('path').attr('d', ln(pts)).style('fill', 'none').style('stroke', s.color).style('stroke-width', 2).style('stroke-dasharray', s.dash || null);
+      s.pts.filter((p) => p.mark).forEach((p) => svg.append('circle').attr('cx', x(p.x)).attr('cy', y(p.y)).attr('r', 5).style('fill', 'var(--color-bg)').style('stroke', s.color).style('stroke-width', 2)); });
+    const t = tip(el), cross = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (e) => { const [px, py] = d3.pointer(e, el); const yr = Math.round(x.invert(px)); cross.attr('x1', x(yr)).attr('x2', x(yr)).style('display', null);
+        const ls = [String(yr)]; series.forEach((s) => { const p = s.pts.find((q) => q.x === yr); if (p) ls.push(`${s.name}: ${fmt(p.y, o.dec ?? 1)}${o.unit ?? '%'}${p.mark ? ' (method break)' : ''}`); }); t.show(ls, px, py); })
+      .on('pointerleave', () => { t.hide(); cross.style('display', 'none'); });
+  };
+  const colbars = (el, rows, o) => {
+    const H = el.clientHeight || 260; const {W, svg} = svgOf(el, H); const m = {l: 8, r: 8, t: 22, b: 28};
+    const x = d3.scaleBand().domain(rows.map(o.label)).range([m.l, W - m.r]).padding(0.3); const y = d3.scaleLinear().domain([0, d3.max(rows, o.value)]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'g-ax').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(8)).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    const t = tip(el), g = svg.append('g').selectAll('g').data(rows).join('g');
+    g.append('rect').attr('x', (r) => x(o.label(r))).attr('width', x.bandwidth()).attr('y', (r) => y(o.value(r))).attr('height', (r) => y(0) - y(o.value(r))).attr('rx', 4).style('fill', o.color);
+    g.append('text').attr('class', 'g-val').attr('x', (r) => x(o.label(r)) + x.bandwidth() / 2).attr('y', (r) => y(o.value(r)) - 6).attr('text-anchor', 'middle').text(o.text);
+    g.append('rect').attr('x', (r) => x(o.label(r))).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (e, r) => { const [px, py] = d3.pointer(e, el); t.show(o.tip(r), px, py); }).on('pointerleave', () => t.hide());
+  };
+  return {fmt, pct, C, where, status, tip, measure, svgOf, hbar, dumbbell, lines, colbars};
+})();
+</script>
